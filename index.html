@@ -266,7 +266,7 @@ body.has-mbar main{padding-bottom:96px}
       </div>
 
       <aside class="cart" aria-label="Chek">
-        <h2>Chek <button class="link" id="clearCart">Tozalash</button></h2>
+        <h2>Chek <span class="acts"><button class="link" id="expOpen2">Xarajat</button><button class="link" id="clearCart">Tozalash</button></span></h2>
         <div class="lines" id="lines"></div>
         <div class="totals">
           <div class="row"><span>Jami</span><span class="num" id="subtotal">0</span></div>
@@ -317,6 +317,7 @@ body.has-mbar main{padding-bottom:96px}
       <label for="rdate" style="font-weight:600">Sana</label>
       <input type="date" id="rdate">
       <button class="btn" id="rtoday">Bugun</button>
+      <button class="btn" id="expOpen">+ Xarajat</button>
       <span style="flex:1"></span>
       <input id="findNo" placeholder="Chek № bo'yicha topish" autocomplete="off" spellcheck="false">
       <button class="btn" id="findBtn">Topish</button>
@@ -341,6 +342,13 @@ body.has-mbar main{padding-bottom:96px}
       <div class="tablewrap"><table>
         <thead><tr><th>Vaqt</th><th>Chek №</th><th>Mahsulotlar</th><th>Usul</th><th>Sabab</th><th class="owner-only">Kim</th><th class="r">Summa</th></tr></thead>
         <tbody id="returns"></tbody>
+      </table></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="phead"><h2>Xarajatlar (kassadan chiqim)</h2></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Vaqt</th><th>Nimaga</th><th>Izoh</th><th class="owner-only">Kim</th><th class="r">Summa</th><th class="owner-only"></th></tr></thead>
+        <tbody id="expenses"></tbody>
       </table></div>
     </div>
   </section>
@@ -493,6 +501,27 @@ body.has-mbar main{padding-bottom:96px}
   </form>
 </div>
 
+<!-- Xarajat -->
+<div class="modal" id="xmodal" hidden>
+  <form class="sheet" id="xform">
+    <h3>Kassadan xarajat</h3>
+    <label class="field">Summa, so'm<input id="x-sum" class="num" inputmode="numeric"></label>
+    <div class="field">Nimaga</div>
+    <div class="chips" id="xcats" style="margin:0">
+      <button type="button" class="chip" data-x="Obed">Obed</button>
+      <button type="button" class="chip" data-x="Yo'l kira">Yo'l kira</button>
+      <button type="button" class="chip" data-x="Yuk tushirish">Yuk tushirish</button>
+      <button type="button" class="chip" data-x="Benzin">Benzin</button>
+      <button type="button" class="chip" data-x="Kommunal">Kommunal</button>
+      <button type="button" class="chip" data-x="Ish haqi">Ish haqi</button>
+    </div>
+    <label class="field"><input id="x-reason" placeholder="Masalan: obed, 3 kishi" autocomplete="off"></label>
+    <label class="field">Izoh (ixtiyoriy)<input id="x-note" autocomplete="off"></label>
+    <div class="err" id="xerr"></div>
+    <div class="actions"><button type="button" class="btn" data-close>Bekor qilish</button><button type="submit" class="btn primary">Kassadan chiqarish</button></div>
+  </form>
+</div>
+
 <!-- Kirim -->
 <div class="modal" id="kmodal" hidden>
   <form class="sheet" id="kform">
@@ -501,8 +530,10 @@ body.has-mbar main{padding-bottom:96px}
     <p class="note" id="kcur" style="margin:0"></p>
     <div class="form2">
       <label class="field">Kelgan miqdor<input id="k-qty" class="num" inputmode="decimal"></label>
-      <label class="field">Yangi kelish narxi (ixtiyoriy)<input id="k-cost" class="num" inputmode="numeric"></label>
+      <label class="field">Bu partiyaning kelish narxi<input id="k-cost" class="num" inputmode="numeric"></label>
+      <label class="field">Yangi sotish narxi (ixtiyoriy)<input id="k-price" class="num" inputmode="numeric"></label>
     </div>
+    <p class="note" style="margin:0">Har bir kirim alohida partiya bo'lib saqlanadi. Sotilganda avval eski partiya chiqib ketadi (FIFO), foyda shunga qarab hisoblanadi.</p>
     <div class="err" id="kerr"></div>
     <div class="actions"><button type="button" class="btn" data-close>Bekor qilish</button><button type="submit" class="btn primary">Omborga qo'shish</button></div>
   </form>
@@ -567,7 +598,7 @@ let role = "locked";
 let products = {}, costs = {}, stock = {}, staff = {};
 let daySales = [], debtSales = [];
 let cart = [], pay = "naqd", cat = "", ready = false;
-let unsubs = [], dayUnsub = null, retUnsub = null, settingUp = false;
+let unsubs = [], dayUnsub = null, retUnsub = null, expUnsub = null, settingUp = false, dayExpenses = [], batches = {};
 let mainOwnerUid = null, dayReturns = [], extraSales = [], retSale = null, retMethod = "naqd", lowOnly = false, rcSale = null, kirimId = null;
 const isOwner = () => role === "owner";
 const isKeeper = () => role === "keeper";
@@ -667,8 +698,8 @@ async function onUser(user){
   }, e => { toast(errText(e)); ax.signOut(auth); }));
 }
 
-function stopData(){ unsubs.forEach(u => { try { u(); } catch(e){} }); unsubs = []; if (dayUnsub){ dayUnsub(); dayUnsub = null; } if (retUnsub){ retUnsub(); retUnsub = null; }
-  dayReturns = []; extraSales = [];
+function stopData(){ unsubs.forEach(u => { try { u(); } catch(e){} }); unsubs = []; if (dayUnsub){ dayUnsub(); dayUnsub = null; } if (retUnsub){ retUnsub(); retUnsub = null; } if (expUnsub){ expUnsub(); expUnsub = null; }
+  dayReturns = []; dayExpenses = []; batches = {}; extraSales = [];
   products = {}; costs = {}; stock = {}; staff = {}; daySales = []; debtSales = []; ready = false; cart = []; }
 
 function startData(){
@@ -676,7 +707,7 @@ function startData(){
   const err = e => { if (e && e.code === "permission-denied") toast("Ruxsat yo'q: " + (e.message || "")); };
   unsubs.push(fsx.onSnapshot(C("products"), s => { products = {}; s.forEach(d => products[d.id] = {...d.data(), id: d.id}); ready = true; renderAll(); }, err));
   unsubs.push(fsx.onSnapshot(C("stock"), s => { stock = {}; s.forEach(d => stock[d.id] = Number(d.data().qty) || 0); renderGrid(); renderCart(); renderProducts(); }, err));
-  if (canStock()) unsubs.push(fsx.onSnapshot(C("costs"), s => { costs = {}; s.forEach(d => costs[d.id] = Number(d.data().cost) || 0); renderProducts(); renderReport(); }, err));
+  if (canStock()) unsubs.push(fsx.onSnapshot(C("costs"), s => { costs = {}; batches = {}; s.forEach(d => { const x = d.data(); costs[d.id] = Number(x.cost) || 0; batches[d.id] = Array.isArray(x.batches) ? x.batches : []; }); renderProducts(); renderReport(); }, err));
   if (isOwner()){
     unsubs.push(fsx.onSnapshot(C("users"), s => { staff = {}; s.forEach(d => staff[d.id] = {...d.data(), id: d.id}); renderStaff(); }, err));
     fsx.getDoc(fsx.doc(db, "meta", "owner")).then(o => { mainOwnerUid = o.exists() ? o.data().uid : null; renderStaff(); }).catch(() => {});
@@ -698,6 +729,10 @@ function watchDay(){
   const R = fsx.collection(db, "returns");
   const rq = isOwner() ? fsx.query(R, fsx.where("day", "==", day)) : fsx.query(R, fsx.where("seller", "==", me.uid), fsx.where("day", "==", day));
   retUnsub = fsx.onSnapshot(rq, s => { dayReturns = s.docs.map(d => ({...d.data(), id: d.id})).sort((a,b) => b.createdAt - a.createdAt); renderReport(); }, () => {});
+  if (expUnsub){ expUnsub(); expUnsub = null; }
+  const X = fsx.collection(db, "expenses");
+  const xq = isOwner() ? fsx.query(X, fsx.where("day", "==", day)) : fsx.query(X, fsx.where("by", "==", me.uid), fsx.where("day", "==", day));
+  expUnsub = fsx.onSnapshot(xq, s => { dayExpenses = s.docs.map(d => ({...d.data(), id: d.id})).sort((a,b) => b.createdAt - a.createdAt); renderReport(); }, () => {});
 }
 const newId = n => fsx.doc(fsx.collection(db, n)).id;
 const bg = (p, what) => p.catch(e => toast((what ? what + ": " : "") + errText(e)));
@@ -1010,7 +1045,7 @@ function renderProducts(){
       <td>${esc(p.cat||"—")}</td>
       <td class="num">${esc(p.code||"—")}</td>
       <td class="r num">${money(p.price)}</td>
-      ${own ? `<td class="r num">${costs[p.id] ? money(costs[p.id]) : "—"}</td>` : ""}
+      ${own ? `<td class="r num">${costCell(p.id)}</td>` : ""}
       <td class="r num">${qtyFmt(qtyOf(p.id))} ${esc(p.unit)} ${pill}</td>
       ${own ? `<td class="r"><span class="acts"><button class="link" data-kirim="${esc(p.id)}">Kirim</button><button class="link" data-edit="${esc(p.id)}">Tahrirlash</button></span></td>` : ""}
     </tr>`;
@@ -1024,10 +1059,39 @@ $("#ptable").addEventListener("click", e => {
 });
 $("#addProduct").addEventListener("click", () => { if (canStock()) openProduct(null); });
 $("#lowbar").addEventListener("click", e => { if (e.target.closest("#lowToggle")){ lowOnly = !lowOnly; renderProducts(); } });
+/* FIFO: partiyalar eng yangisidan boshlab ombordagi qoldiqni qoplaydi; eskisi birinchi sotiladi */
+function layersNewestFirst(pid){
+  const b = (batches[pid] || []).filter(x => x && x.q > 0 && x.c > 0).slice().sort((a,c) => (c.at||0) - (a.at||0));
+  return b;
+}
+function remainingLayers(pid){ // eski -> yangi
+  let left = qtyOf(pid); const out = [];
+  for (const x of layersNewestFirst(pid)){ if (left <= 0) break; const q = Math.min(x.q, left); out.unshift({q, c: x.c}); left -= q; }
+  if (left > 1e-9 && costs[pid]) out.unshift({q: left, c: oldestCost(pid)});
+  return out;
+}
+function oldestCost(pid){ const b = layersNewestFirst(pid); return b.length ? b[b.length-1].c : (costs[pid] || 0); }
+function fifoCost(pid, skip, qty){ // eng yangidan 'skip' birlik o'tkazib, keyingi 'qty' birlik tannarxi
+  let cost = 0, pos = 0, need = qty;
+  for (const x of layersNewestFirst(pid)){
+    if (need <= 0) break;
+    const from = Math.max(skip - pos, 0), avail = x.q - from;
+    if (avail > 0){ const t = Math.min(avail, need); cost += t * x.c; need -= t; }
+    pos += x.q;
+  }
+  if (need > 1e-9){ const c = oldestCost(pid); if (!c) return null; cost += need * c; }
+  return cost;
+}
+function costCell(pid){
+  const L = remainingLayers(pid);
+  if (!L.length) return costs[pid] ? money(costs[pid]) : "—";
+  if (L.length === 1) return money(L[0].c);
+  return L.map(x => `<div style="white-space:nowrap">${money(x.c)} <small style="color:var(--muted)">× ${qtyFmt(x.q)}</small></div>`).join("");
+}
 function openKirim(id){
   const p = products[id]; if (!p) return; kirimId = id;
   $("#kname").textContent = p.name; $("#kcur").textContent = "Hozir omborda: " + qtyFmt(qtyOf(id)) + " " + p.unit;
-  $("#k-qty").value = ""; $("#k-cost").value = ""; $("#kerr").textContent = "";
+  $("#k-qty").value = ""; $("#k-cost").value = costs[id] || ""; $("#k-price").value = ""; $("#kerr").textContent = "";
   openModal("#kmodal");
 }
 $("#kform").addEventListener("submit", e => {
@@ -1035,7 +1099,16 @@ $("#kform").addEventListener("submit", e => {
   const q = +toNum($("#k-qty").value).toFixed(3), p = products[kirimId];
   if (q <= 0){ $("#kerr").textContent = "Kelgan miqdorni yozing."; return; }
   bg(fsx.setDoc(fsx.doc(db, "stock", kirimId), {qty: fsx.increment(q)}, {merge: true}), "Saqlanmadi");
-  const c = Math.round(toNum($("#k-cost").value)); if (c > 0) bg(fsx.setDoc(fsx.doc(db, "costs", kirimId), {cost: c}));
+  const c = Math.round(toNum($("#k-cost").value)) || costs[kirimId] || 0;
+  if (c > 0){
+    // ombordagi eski qoldiq partiyasiz bo'lsa, uni eski narx bilan partiya qilib qo'yamiz
+    const pre = [];
+    const have = layersNewestFirst(kirimId).reduce((a,x) => a + x.q, 0), cur = qtyOf(kirimId);
+    if (cur > have + 1e-9 && costs[kirimId]) pre.push({q: +(cur - have).toFixed(3), c: costs[kirimId], at: Date.now() - 1});
+    bg(fsx.setDoc(fsx.doc(db, "costs", kirimId), {cost: c, batches: fsx.arrayUnion(...pre, {q, c, at: Date.now()})}, {merge: true}), "Saqlanmadi");
+  }
+  const np = Math.round(toNum($("#k-price").value));
+  if (np > 0 && p) bg(fsx.updateDoc(fsx.doc(db, "products", kirimId), {price: np, updatedAt: Date.now()}), "Narx saqlanmadi");
   $("#kmodal").hidden = true; toast("Omborga qo'shildi: " + qtyFmt(q) + " " + (p ? p.unit : ""));
 });
 function openProduct(id){
@@ -1057,7 +1130,7 @@ $("#pform").addEventListener("submit", e => {
   const id = editing || newId("products");
   const p = {name, cat: $("#f-cat").value.trim(), unit: $("#f-unit").value, price, min: toNum($("#f-min").value), code, updatedAt: Date.now()};
   bg(fsx.setDoc(fsx.doc(db, "products", id), p), "Mahsulot saqlanmadi");
-  bg(fsx.setDoc(fsx.doc(db, "costs", id), {cost: Math.round(toNum($("#f-cost").value))}));
+  bg(fsx.setDoc(fsx.doc(db, "costs", id), {cost: Math.round(toNum($("#f-cost").value))}, {merge: true}));
   bg(fsx.setDoc(fsx.doc(db, "stock", id), {qty: +toNum($("#f-stock").value).toFixed(3)}));
   $("#pmodal").hidden = true; toast(editing ? "Saqlandi" : "Mahsulot qo'shildi");
 });
@@ -1080,17 +1153,22 @@ function renderReport(){
   const rsum = k => rs.filter(r => !k || r.method === k).reduce((a,r) => a + (r.total || 0), 0);
   const kpi = (l, v, sub) => `<div class="kpi"><span>${l}</span><b>${v}</b><small>${sub||""}</small></div>`;
   const gross = sum(ds), ret = rsum();
+  const xs = dayExpenses, xsum = xs.reduce((a,x) => a + (x.amount || 0), 0);
   let html = kpi("Sof savdo", money(gross - ret), ds.length + " ta chek" + (rs.length ? " · " + rs.length + " ta qaytarish" : "")) +
-    kpi("Naqd (kassada)", money(sum(ds,"naqd") - rsum("naqd")), rsum("naqd") ? "qaytarilgan naqd ayirilgan" : "kassada bo'lishi kerak") +
+    kpi("Naqd (kassada)", money(sum(ds,"naqd") - rsum("naqd") - xsum), (rsum("naqd") || xsum) ? "qaytarish va xarajat ayirilgan" : "kassada bo'lishi kerak") +
     kpi("Karta", money(sum(ds,"karta") - rsum("karta")), "terminal orqali") +
     kpi("Click", money(sum(ds,"click") - rsum("click")), "Click orqali") +
     kpi("Nasiya", money(sum(ds,"nasiya")), "shu kuni qarzga") +
-    kpi("Qaytarishlar", money(ret), rs.length ? rs.length + " ta" : "yo'q");
+    kpi("Qaytarishlar", money(ret), rs.length ? rs.length + " ta" : "yo'q") +
+    kpi("Xarajatlar", money(xsum), xs.length ? xs.length + " ta, kassadan" : "yo'q");
   if (own){
     let cost = 0, known = true;
-    ds.forEach(s => (s.items||[]).forEach(i => { const c = costs[i.pid]; if (c) cost += c * leftQty(s, i); else known = false; }));
+    const sold = {};
+    ds.forEach(s => (s.items||[]).forEach(i => { sold[i.pid] = (sold[i.pid] || 0) + leftQty(s, i); }));
+    Object.keys(sold).forEach(pid => { const c = fifoCost(pid, qtyOf(pid), sold[pid]); if (c == null) known = false; else cost += c; });
     const net = ds.reduce((a,s) => a + (s.total || 0) - (s.returnedTotal || 0), 0);
-    html += kpi("Taxminiy foyda", ds.length && cost ? money(net - cost) : "—", !ds.length ? "" : known ? "hozirgi kelish narxi bo'yicha" : "ba'zi mahsulotlarda kelish narxi yo'q");
+    const isToday = ($("#rdate").value || dayKey(Date.now())) === dayKey(Date.now());
+    html += kpi("Foyda", ds.length && cost ? money(net - cost - xsum) : "—", !ds.length ? "" : (known ? (isToday ? "FIFO bo'yicha" : "taxminiy") : "ba'zi mahsulotlarda kelish narxi yo'q") + (xsum ? ", xarajat ayirilgan" : ""));
     const ids = [...new Set(ds.map(s => s.seller))];
     $("#bySeller").innerHTML = ids.length ? ids.map(id => { const a = ds.filter(s => s.seller === id); return `<tr>
         <td>${esc(a[0].sellerName || "—")}</td><td class="r num">${a.length}</td>
@@ -1115,6 +1193,14 @@ function renderReport(){
       ${own ? `<td>${esc(r.byName || "—")}</td>` : ""}
       <td class="r num">${money(r.total)}</td></tr>`).join("")
     : `<tr><td colspan="${own?7:6}" style="text-align:center;color:var(--muted);padding:20px">Bu kunda qaytarish yo'q</td></tr>`;
+  $("#expenses").innerHTML = xs.length ? xs.map(x => `<tr>
+      <td class="num">${timeStr(x.createdAt)}</td>
+      <td>${esc(x.reason)}</td>
+      <td style="white-space:normal">${esc(x.note || "—")}</td>
+      ${own ? `<td>${esc(x.byName || "—")}</td>` : ""}
+      <td class="r num">${money(x.amount)}</td>
+      ${own ? `<td class="r"><button class="link" data-xdel="${esc(x.id)}">O'chirish</button></td>` : ""}</tr>`).join("")
+    : `<tr><td colspan="${own?6:4}" style="text-align:center;color:var(--muted);padding:20px">Bu kunda xarajat yo'q</td></tr>`;
   renderDebts();
 }
 function renderDebts(){
@@ -1141,6 +1227,34 @@ function renderDebts(){
     : `<tr><td colspan="${own?7:6}" style="text-align:center;color:var(--muted);padding:20px">Ochiq nasiya yo'q</td></tr>`;
 }
 $("#dq").addEventListener("input", renderDebts);
+function openExpense(){
+  if (!canSell()) return;
+  $("#x-sum").value = ""; $("#x-reason").value = ""; $("#x-note").value = ""; $("#xerr").textContent = "";
+  $("#xcats").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", "false"));
+  openModal("#xmodal");
+}
+$("#expOpen").addEventListener("click", openExpense);
+$("#expOpen2").addEventListener("click", openExpense);
+$("#xcats").addEventListener("click", e => {
+  const b = e.target.closest("[data-x]"); if (!b) return;
+  $("#xcats").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+  $("#x-reason").value = b.dataset.x;
+});
+$("#xform").addEventListener("submit", e => {
+  e.preventDefault();
+  const amount = Math.round(toNum($("#x-sum").value)), reason = $("#x-reason").value.trim();
+  if (amount <= 0){ $("#xerr").textContent = "Summani yozing."; return; }
+  if (!reason){ $("#xerr").textContent = "Nimaga sarflanganini yozing yoki tanlang."; return; }
+  const now = Date.now();
+  bg(fsx.setDoc(fsx.doc(db, "expenses", newId("expenses")), {amount, reason, note: $("#x-note").value.trim(), by: me.uid, byName: me.name || "", createdAt: now, day: dayKey(now)}), "Xarajat saqlanmadi");
+  $("#xmodal").hidden = true; toast("Kassadan chiqarildi: " + money(amount) + " so'm — " + reason);
+});
+document.addEventListener("click", async e => {
+  const d = e.target.closest("[data-xdel]"); if (!d || !isOwner()) return;
+  const x = dayExpenses.find(y => y.id === d.dataset.xdel); if (!x) return;
+  if (!(await confirmBox("Xarajatni o'chirish", `${x.reason}: ${money(x.amount)} so'm o'chirilsinmi?`, "O'chirish"))) return;
+  bg(fsx.deleteDoc(fsx.doc(db, "expenses", x.id)), "O'chmadi");
+});
 const findSale = id => daySales.find(x => x.id === id) || debtSales.find(x => x.id === id) || extraSales.find(x => x.id === id);
 $("#findBtn").addEventListener("click", async () => {
   const v = $("#findNo").value.trim().toUpperCase().replace(/^№\s*/, ""); if (!v) return;
