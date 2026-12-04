@@ -154,7 +154,7 @@ body:not([data-role="seller"]) .seller-only{display:none!important}
 .check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
 .center{text-align:center}
 .netbad{color:var(--bad)}
-body[data-role="keeper"] .owner-only, body[data-role="keeper"] .sell-only{display:none!important}
+body[data-role="keeper"] .owner-only{display:none!important}
 body[data-role="seller"] .stock-edit{display:none!important}
 .card{position:relative}
 .card .incart{position:absolute;top:8px;right:8px;background:var(--accent);color:var(--accent-fg);font-family:var(--mono);font-weight:600;font-size:12px;border-radius:999px;padding:1px 8px}
@@ -264,12 +264,22 @@ th,td{border-bottom:1px solid rgb(255 255 255 / .06)}
 .qarz{color:var(--accent)!important}
 .slist .empty{box-shadow:none}
 
+.branch{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgb(212 245 60 / .1);border:1px solid rgb(212 245 60 / .35);color:var(--accent)}
+.branch select{flex:1;min-width:0;background:transparent;border:0;color:var(--fg);font:inherit;font-weight:800;font-size:15px;outline:none;cursor:pointer}
+.branch select:disabled{cursor:default;opacity:1;-webkit-appearance:none;appearance:none}
+.branch option{background:#33383d;color:var(--fg)}
+.brchecks{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
 /* ===== Telefon ===== */
 @media (max-width:900px){
   body.in-app header.side{top:0;left:0;right:0;bottom:auto;width:auto;height:auto;flex-direction:row;align-items:center;gap:10px;border-radius:0 0 18px 18px;
     padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
   .brand{font-size:18px;padding:0}.brand i{width:30px;height:30px;font-size:16px}
-  .who{order:3;margin-left:auto;border:0;padding:0;display:flex;gap:8px}
+  .brand span{display:none}
+  .toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
+  .branch{order:2;padding:6px 8px;margin-left:auto}
+  .branch .ic{width:16px;height:16px}
+  .branch select{font-size:13px;max-width:96px}
+  .who{order:3;margin-left:0;border:0;padding:0;display:flex;gap:8px}
   .av{width:34px;height:34px;font-size:15px}
   .wtx{display:none}
   .wacts{flex-direction:column;gap:0}
@@ -333,6 +343,10 @@ th,td{border-bottom:1px solid rgb(255 255 255 / .06)}
     <span class="wtx"><b id="whoName"></b><small class="role" id="whoRole"></small></span>
     <span class="wacts"><button class="link" id="chpass">Parol</button><button class="link" id="logout">Chiqish</button></span>
   </div>
+  <label class="branch" id="branchBox" hidden title="Filial">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+    <select id="branchSel" aria-label="Filial"></select>
+  </label>
   <nav role="tablist" id="nav" hidden>
     <button role="tab" data-tab="sale" aria-selected="true" class="sell-only"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 12H7.2L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span>Kassa</span></button>
     <button role="tab" data-tab="products" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/></svg><span>Mahsulotlar</span></button>
@@ -446,7 +460,7 @@ th,td{border-bottom:1px solid rgb(255 255 255 / .06)}
         <tbody id="debts"></tbody>
       </table></div>
     </div>
-    <p class="note">Mijoz qarzini to'lasa, "To'landi" tugmasini bosing — u daftardan o'chadi.</p>
+    <p class="note">Mijoz pul olib kelsa, "To'lov qabul qilish" tugmasini bosing va summani yozing. Qisman to'lasa, qolgani daftarda turadi; hammasini to'lasa, daftardan o'chadi.</p>
   </section>
 
   <!-- HISOBOT -->
@@ -494,11 +508,11 @@ th,td{border-bottom:1px solid rgb(255 255 255 / .06)}
     <div class="panel">
       <div class="phead"><h2>Xodimlar</h2><button class="btn primary" id="addStaff">+ Yangi xodim</button></div>
       <div class="tablewrap"><table>
-        <thead><tr><th>Ism</th><th>Login</th><th>Roli</th><th>Holati</th><th></th></tr></thead>
+        <thead><tr><th>Ism</th><th>Login</th><th>Roli</th><th>Filial</th><th>Holati</th><th></th></tr></thead>
         <tbody id="stable"></tbody>
       </table></div>
     </div>
-    <p class="note"><b>Sotuvchi</b>: sotadi, o'z sotuvlari va nasiyalarini ko'radi. <b>Omborchi</b>: mahsulot qo'shadi, narx va qoldiqni o'zgartiradi, kirim qiladi; sotuv va hisobotni ko'rmaydi. <b>Ega</b>: hamma narsa, xodimlarni boshqarish ham. Xodim sayt manzilini ochib, shu yerda berilgan login va parol bilan kiradi. Parolini unutsa, uni o'chirib qo'yib, yangi login bering.</p>
+    <p class="note"><b>Sotuvchi</b>: sotadi, o'z sotuvlari va nasiyalarini ko'radi. <b>Omborchi</b>: sotadi, mahsulot qo'shadi, kirim qiladi, narx va qoldiqni o'zgartiradi; foydani ko'rmaydi, xodim qo'sha olmaydi. <b>Ega</b>: hamma narsa, xodimlarni boshqarish ham. Xodim sayt manzilini ochib, shu yerda berilgan login va parol bilan kiradi. Parolini unutsa, uni o'chirib qo'yib, yangi login bering.</p>
   </section>
   </div>
 </main>
@@ -594,6 +608,8 @@ th,td{border-bottom:1px solid rgb(255 255 255 / .06)}
       <label class="field">Login<input id="s-login" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="ali"></label>
       <label class="field">Roli<select id="s-role"><option value="seller">Sotuvchi</option><option value="keeper">Omborchi</option><option value="owner">Ega (hamma huquq)</option></select></label>
       <label class="field full" id="s-passwrap">Parol (kamida 6 belgi)<input id="s-pass" type="text" autocomplete="off"></label>
+      <div class="field full" id="s-brwrap">Qaysi filialda ishlaydi
+        <div class="brchecks" id="s-branches"></div></div>
       <label class="full check"><input type="checkbox" id="s-active" checked> Faol (kassaga kira oladi)</label>
     </div>
     <p class="note" id="s-note" hidden style="margin:0">Login va parolni bu yerda o'zgartirib bo'lmaydi. Xodim parolini o'zi «Parol» tugmasi orqali o'zgartiradi. Unutgan bo'lsa, uni o'chirib qo'yib, yangi login bering.</p>
@@ -634,6 +650,26 @@ th,td{border-bottom:1px solid rgb(255 255 255 / .06)}
     <div class="row" style="font-weight:600"><span>Qaytariladigan summa</span><span class="num grand" id="retTotal">0</span></div>
     <div class="err" id="retErr"></div>
     <div class="actions"><button type="button" class="btn" data-close>Bekor qilish</button><button type="submit" class="btn primary" id="retOk">Qaytarishni tasdiqlash</button></div>
+  </form>
+</div>
+
+<!-- Nasiya to'lovi -->
+<div class="modal" id="dpmodal" hidden>
+  <form class="sheet" id="dpform">
+    <h3>Nasiyaga to'lov qabul qilish</h3>
+    <p id="dpwho" style="margin:0;font-weight:700"></p>
+    <div class="row"><span>Hozirgi qarz</span><b class="num" id="dpdebt"></b></div>
+    <label class="field">Qabul qilingan summa, so'm
+      <span class="mixin"><input id="dp-sum" class="num" inputmode="numeric" placeholder="0"><button type="button" class="btn" id="dpfull">Hammasi</button></span></label>
+    <div class="field">Qanday to'ladi</div>
+    <div class="pays" id="dppays">
+      <button type="button" data-m="naqd" aria-pressed="true">Naqd</button>
+      <button type="button" data-m="karta" aria-pressed="false">Karta</button>
+      <button type="button" data-m="click" aria-pressed="false">Click</button>
+    </div>
+    <div class="row"><span>Qoladigan qarz</span><b class="num grand" id="dpleft" style="font-size:22px"></b></div>
+    <div class="err" id="dperr"></div>
+    <div class="actions"><button type="button" class="btn" data-close>Bekor qilish</button><button type="submit" class="btn primary">Qabul qilish</button></div>
   </form>
 </div>
 
@@ -731,15 +767,40 @@ const payLabel = s => s.pay === "aralash" ? "Aralash: " + PARTS.filter(k => payO
 let F = null, auth = null, db = null, fsx = null, ax = null;
 let me = null;            // {uid, role, name, login}
 let role = "locked";
+const BRANCHES = {promzona: "Promzona", dambog: "Dambog'"};   // filiallar
+const LEGACY_BRANCH = "promzona";   // filial yozilmagan eski ma'lumotlar shu filialniki
+let curBranch = LEGACY_BRANCH, myBranches = Object.keys(BRANCHES);
+const brOf = x => (x && x.branch) || LEGACY_BRANCH;
+const inBr = x => brOf(x) === curBranch;
+const RAW = {products: {}, daySales: [], debtSales: [], dayReturns: [], dayExpenses: [], dayDebtPays: []};
+function applyBranch(){
+  products = {}; Object.values(RAW.products).forEach(p => { if (inBr(p)) products[p.id] = p; });
+  daySales = RAW.daySales.filter(inBr); debtSales = RAW.debtSales.filter(inBr);
+  dayReturns = RAW.dayReturns.filter(inBr); dayExpenses = RAW.dayExpenses.filter(inBr); dayDebtPays = RAW.dayDebtPays.filter(inBr);
+}
+function fillBranchSel(){
+  const sel = $("#branchSel");
+  sel.innerHTML = myBranches.map(b => `<option value="${b}">${esc(BRANCHES[b])}</option>`).join("");
+  sel.value = curBranch; $("#branchBox").hidden = myBranches.length < 2;
+}
+async function setBranch(b, ask){
+  if (!BRANCHES[b] || !myBranches.includes(b)) b = myBranches[0];
+  if (b === curBranch) return;
+  if (ask && cart.length && !(await confirmBox("Filialni almashtirish", "Chekdagi tovarlar o'chadi. Davom etamizmi?", "Almashtirish"))){ $("#branchSel").value = curBranch; return; }
+  curBranch = b; try { localStorage.setItem("qk-branch", b); } catch(e){}
+  $("#branchSel").value = b;
+  resetSale(); applyBranch(); renderAll(); renderDebts();
+  toast("Filial: " + BRANCHES[b]);
+}
 let products = {}, costs = {}, stock = {}, staff = {};
 let daySales = [], debtSales = [];
 let cart = [], pay = "naqd", cat = "", ready = false;
-let unsubs = [], dayUnsub = null, retUnsub = null, expUnsub = null, settingUp = false, dayExpenses = [], batches = {};
+let unsubs = [], dayUnsub = null, retUnsub = null, expUnsub = null, dpUnsub = null, dayDebtPays = [], settingUp = false, dayExpenses = [], batches = {};
 let mainOwnerUid = null, dayReturns = [], extraSales = [], retSale = null, retMethod = "naqd", lowOnly = false, rcSale = null, kirimId = null;
 const isOwner = () => role === "owner";
 const isKeeper = () => role === "keeper";
 const canStock = () => role === "owner" || role === "keeper";
-const canSell = () => role === "owner" || role === "seller";
+const canSell = () => role === "owner" || role === "seller" || role === "keeper";
 
 function show(id){ ["noConfig","loginGate","setupGate","loading","app"].forEach(x => $("#" + x).hidden = x !== id); $("#nav").hidden = id !== "app"; document.body.classList.toggle("in-app", id === "app"); }
 function setStatus(kind, text){ $("#dot").className = "dot " + kind; $("#statusText").textContent = text; }
@@ -808,6 +869,8 @@ async function onUser(user){
     return;
   }
   show("loading");
+  try { const o = await fsx.getDoc(fsx.doc(db, "meta", "owner")); if (o.exists()){ mainOwnerUid = o.data().uid; try { localStorage.setItem("qk-main", mainOwnerUid); } catch(e){} } }
+  catch(e){ try { mainOwnerUid = localStorage.getItem("qk-main"); } catch(_){} }
   const ref = fsx.doc(db, "users", user.uid);
   let first = true;
   unsubs.push(fsx.onSnapshot(ref, snap => {
@@ -821,6 +884,11 @@ async function onUser(user){
     if (!first && me && me.role !== newRole){ location.reload(); return; }
     me = {uid: user.uid, role: newRole, name: d.name || shortLogin(user.email), login: shortLogin(user.email)};
     role = me.role; document.body.dataset.role = role;
+    const allB = Object.keys(BRANCHES);
+    myBranches = (role === "owner" && (!mainOwnerUid || mainOwnerUid === user.uid)) ? allB : staffBranches({...d, id: user.uid});
+    if (first){ let b = null; try { b = localStorage.getItem("qk-branch"); } catch(e){} curBranch = myBranches.includes(b) ? b : myBranches[0]; applyBranch(); }
+    else if (!myBranches.includes(curBranch)) setBranch(myBranches[0], false);
+    fillBranchSel();
     $("#whoName").textContent = me.name; $("#whoAv").textContent = (me.name || "?").trim().charAt(0).toUpperCase(); $("#whoRole").textContent = ROLE[role]; $("#who").hidden = false;
     $("#reportTab span").textContent = "Savdolar";
     if (first){
@@ -834,14 +902,15 @@ async function onUser(user){
   }, e => { toast(errText(e)); ax.signOut(auth); }));
 }
 
-function stopData(){ unsubs.forEach(u => { try { u(); } catch(e){} }); unsubs = []; if (dayUnsub){ dayUnsub(); dayUnsub = null; } if (retUnsub){ retUnsub(); retUnsub = null; } if (expUnsub){ expUnsub(); expUnsub = null; }
-  dayReturns = []; dayExpenses = []; batches = {}; extraSales = [];
-  products = {}; costs = {}; stock = {}; staff = {}; daySales = []; debtSales = []; ready = false; cart = []; }
+function stopData(){ unsubs.forEach(u => { try { u(); } catch(e){} }); unsubs = []; if (dayUnsub){ dayUnsub(); dayUnsub = null; } if (retUnsub){ retUnsub(); retUnsub = null; } if (expUnsub){ expUnsub(); expUnsub = null; } if (dpUnsub){ dpUnsub(); dpUnsub = null; }
+  dayReturns = []; dayDebtPays = []; dayExpenses = []; batches = {}; extraSales = [];
+  products = {}; costs = {}; stock = {}; staff = {}; daySales = []; debtSales = []; ready = false; cart = [];
+  RAW.products = {}; RAW.daySales = []; RAW.debtSales = []; RAW.dayReturns = []; RAW.dayExpenses = []; RAW.dayDebtPays = []; }
 
 function startData(){
   const C = n => fsx.collection(db, n);
   const err = e => { if (e && e.code === "permission-denied") toast("Ruxsat yo'q: " + (e.message || "")); };
-  unsubs.push(fsx.onSnapshot(C("products"), s => { products = {}; s.forEach(d => products[d.id] = {...d.data(), id: d.id}); ready = true; renderAll(); }, err));
+  unsubs.push(fsx.onSnapshot(C("products"), s => { RAW.products = {}; s.forEach(d => RAW.products[d.id] = {...d.data(), id: d.id}); applyBranch(); ready = true; renderAll(); }, err));
   unsubs.push(fsx.onSnapshot(C("stock"), s => { stock = {}; s.forEach(d => stock[d.id] = Number(d.data().qty) || 0); renderGrid(); renderCart(); renderProducts(); }, err));
   if (canStock()) unsubs.push(fsx.onSnapshot(C("costs"), s => { costs = {}; batches = {}; s.forEach(d => { const x = d.data(); costs[d.id] = Number(x.cost) || 0; batches[d.id] = Array.isArray(x.batches) ? x.batches : []; }); renderProducts(); renderReport(); }, err));
   if (isOwner()){
@@ -851,7 +920,7 @@ function startData(){
   if (canSell()){
     const dq = isOwner() ? fsx.query(C("sales"), fsx.where("debtOpen", "==", true))
                          : fsx.query(C("sales"), fsx.where("seller", "==", me.uid), fsx.where("debtOpen", "==", true));
-    unsubs.push(fsx.onSnapshot(dq, s => { debtSales = s.docs.map(d => ({...d.data(), id: d.id})); renderReport(); renderDebts(); }, err));
+    unsubs.push(fsx.onSnapshot(dq, s => { RAW.debtSales = s.docs.map(d => ({...d.data(), id: d.id})); applyBranch(); renderReport(); renderDebts(); }, err));
     watchDay();
   }
 }
@@ -860,15 +929,19 @@ function watchDay(){
   const day = $("#rdate").value || dayKey(Date.now());
   const C = fsx.collection(db, "sales");
   const q = isOwner() ? fsx.query(C, fsx.where("day", "==", day)) : fsx.query(C, fsx.where("seller", "==", me.uid), fsx.where("day", "==", day));
-  dayUnsub = fsx.onSnapshot(q, s => { daySales = s.docs.map(d => ({...d.data(), id: d.id})).sort((a,b) => b.createdAt - a.createdAt); renderReport(); }, () => {});
+  dayUnsub = fsx.onSnapshot(q, s => { RAW.daySales = s.docs.map(d => ({...d.data(), id: d.id})).sort((a,b) => b.createdAt - a.createdAt); applyBranch(); renderReport(); }, () => {});
   if (retUnsub){ retUnsub(); retUnsub = null; }
   const R = fsx.collection(db, "returns");
   const rq = isOwner() ? fsx.query(R, fsx.where("day", "==", day)) : fsx.query(R, fsx.where("seller", "==", me.uid), fsx.where("day", "==", day));
-  retUnsub = fsx.onSnapshot(rq, s => { dayReturns = s.docs.map(d => ({...d.data(), id: d.id})).sort((a,b) => b.createdAt - a.createdAt); renderReport(); }, () => {});
+  retUnsub = fsx.onSnapshot(rq, s => { RAW.dayReturns = s.docs.map(d => ({...d.data(), id: d.id})).sort((a,b) => b.createdAt - a.createdAt); applyBranch(); renderReport(); }, () => {});
+  if (dpUnsub){ dpUnsub(); dpUnsub = null; }
+  const DP = fsx.collection(db, "debtpays");
+  const dpq = isOwner() ? fsx.query(DP, fsx.where("day", "==", day)) : fsx.query(DP, fsx.where("by", "==", me.uid), fsx.where("day", "==", day));
+  dpUnsub = fsx.onSnapshot(dpq, s => { RAW.dayDebtPays = s.docs.map(d => ({...d.data(), id: d.id})); applyBranch(); renderReport(); }, () => {});
   if (expUnsub){ expUnsub(); expUnsub = null; }
   const X = fsx.collection(db, "expenses");
   const xq = isOwner() ? fsx.query(X, fsx.where("day", "==", day)) : fsx.query(X, fsx.where("by", "==", me.uid), fsx.where("day", "==", day));
-  expUnsub = fsx.onSnapshot(xq, s => { dayExpenses = s.docs.map(d => ({...d.data(), id: d.id})).sort((a,b) => b.createdAt - a.createdAt); renderReport(); }, () => {});
+  expUnsub = fsx.onSnapshot(xq, s => { RAW.dayExpenses = s.docs.map(d => ({...d.data(), id: d.id})).sort((a,b) => b.createdAt - a.createdAt); applyBranch(); renderReport(); }, () => {});
 }
 const newId = n => fsx.doc(fsx.collection(db, n)).id;
 const bg = (p, what) => p.catch(e => toast((what ? what + ": " : "") + errText(e)));
@@ -947,6 +1020,7 @@ function selectTab(t){
   try { localStorage.setItem("qk-tab", t); } catch(e){}
 }
 document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => { selectTab(b.dataset.tab); window.scrollTo(0, 0); }));
+$("#branchSel").addEventListener("change", e => setBranch(e.target.value, true));
 $("#goSales").addEventListener("click", () => { selectTab("report"); window.scrollTo(0, 0); });
 $("#goDebts").addEventListener("click", () => { selectTab("debts"); window.scrollTo(0, 0); });
 /* telefonda jadval qatorlari kartochka bo'lib ko'rinishi uchun har bir katakka sarlavha yoziladi */
@@ -1121,7 +1195,7 @@ $("#payform").addEventListener("submit", e => {
   const now = Date.now(), id = newId("sales");
   const sale = {
     no: dayKey(now).replace(/-/g,"").slice(2) + "-" + id.slice(-4).toUpperCase(),
-    createdAt: now, day: dayKey(now), seller: me.uid, sellerName: me.name,
+    createdAt: now, day: dayKey(now), seller: me.uid, sellerName: me.name, branch: curBranch,
     items: t.lines.map(l => ({pid: l.id, name: l.p.name, unit: l.p.unit, price: l.p.price, qty: l.qty, sum: l.sum})),
     subtotal: t.subtotal, discount: t.discount, total: t.total, pay, payments, given,
     customer: debt > 0 ? name : "", phone: debt > 0 ? phone : "", note: debt > 0 ? note : "",
@@ -1139,7 +1213,7 @@ $("#payform").addEventListener("submit", e => {
 function receiptText(s){
   const W = 34, line = "-".repeat(W);
   const lr = (a,b) => { a = String(a); b = String(b); const sp = W - a.length - b.length; return sp > 0 ? a + " ".repeat(sp) + b : a + "\n" + " ".repeat(Math.max(0, W - b.length)) + b; };
-  const out = [STORE_NAME, "Chek № " + s.no, dateStr(s.createdAt) + " " + timeStr(s.createdAt), "Sotuvchi: " + (s.sellerName || ""), line];
+  const out = [STORE_NAME + " · " + (BRANCHES[brOf(s)] || ""), "Chek № " + s.no, dateStr(s.createdAt) + " " + timeStr(s.createdAt), "Sotuvchi: " + (s.sellerName || ""), line];
   (s.items||[]).forEach(i => { out.push(i.name); out.push(lr("  " + qtyFmt(i.qty) + " " + i.unit + " × " + money(i.price), money(i.sum))); });
   out.push(line);
   if (s.discount){ out.push(lr("Jami", money(s.subtotal))); out.push(lr("Chegirma", "-" + money(s.discount))); }
@@ -1272,7 +1346,7 @@ $("#pform").addEventListener("submit", e => {
   const code = $("#f-code").value.trim();
   if (code && list().some(p => p.code === code && p.id !== editing)){ $("#perr").textContent = "Bu shtrix-kod boshqa mahsulotda bor."; return; }
   const id = editing || newId("products");
-  const p = {name, cat: $("#f-cat").value.trim(), unit: $("#f-unit").value, price, min: toNum($("#f-min").value), code, updatedAt: Date.now()};
+  const p = {name, cat: $("#f-cat").value.trim(), unit: $("#f-unit").value, price, min: toNum($("#f-min").value), code, branch: editing ? brOf(RAW.products[editing]) : curBranch, updatedAt: Date.now()};
   bg(fsx.setDoc(fsx.doc(db, "products", id), p), "Mahsulot saqlanmadi");
   bg(fsx.setDoc(fsx.doc(db, "costs", id), {cost: Math.round(toNum($("#f-cost").value))}, {merge: true}));
   bg(fsx.setDoc(fsx.doc(db, "stock", id), {qty: +toNum($("#f-stock").value).toFixed(3)}));
@@ -1298,13 +1372,15 @@ function renderReport(){
   const kpi = (l, v, sub) => `<div class="kpi"><span>${l}</span><b>${v}</b><small>${sub||""}</small></div>`;
   const gross = sum(ds), ret = rsum();
   const xs = dayExpenses, xsum = xs.reduce((a,x) => a + (x.amount || 0), 0);
+  const dps = k => dayDebtPays.filter(x => !k || x.method === k).reduce((a,x) => a + (x.amount || 0), 0);
   let html = kpi("Sof savdo", money(gross - ret), ds.length + " ta chek" + (rs.length ? " · " + rs.length + " ta qaytarish" : "")) +
-    kpi("Naqd (kassada)", money(sum(ds,"naqd") - rsum("naqd") - xsum), (rsum("naqd") || xsum) ? "qaytarish va xarajat ayirilgan" : "kassada bo'lishi kerak") +
-    kpi("Karta", money(sum(ds,"karta") - rsum("karta")), "terminal orqali") +
-    kpi("Click", money(sum(ds,"click") - rsum("click")), "Click orqali") +
+    kpi("Naqd (kassada)", money(sum(ds,"naqd") - rsum("naqd") - xsum + dps("naqd")), (rsum("naqd") || xsum) ? "qaytarish va xarajat ayirilgan" : "kassada bo'lishi kerak") +
+    kpi("Karta", money(sum(ds,"karta") - rsum("karta") + dps("karta")), "terminal orqali") +
+    kpi("Click", money(sum(ds,"click") - rsum("click") + dps("click")), "Click orqali") +
     kpi("Nasiya", money(sum(ds,"nasiya")), "shu kuni qarzga") +
     kpi("Qaytarishlar", money(ret), rs.length ? rs.length + " ta" : "yo'q") +
-    kpi("Xarajatlar", money(xsum), xs.length ? xs.length + " ta, kassadan" : "yo'q");
+    kpi("Xarajatlar", money(xsum), xs.length ? xs.length + " ta, kassadan" : "yo'q") +
+    kpi("Nasiyadan tushdi", money(dps()), dayDebtPays.length ? dayDebtPays.length + " ta to'lov, kassaga qo'shilgan" : "yo'q");
   if (own){
     let cost = 0, known = true;
     const sold = {};
@@ -1370,8 +1446,8 @@ function renderDebts(){
       <td class="num">${esc(s.phone||"—")}</td>
       <td style="white-space:normal;min-width:200px">${esc((s.items||[]).map(i => i.name + " — " + qtyFmt(i.qty) + " " + i.unit).join(", "))}</td>
       ${own ? `<td>${esc(s.sellerName || "—")}</td>` : ""}
-      <td class="r num">${money(debtOf(s))}</td>
-      <td class="r"><span class="acts"><button class="link" data-paid="${esc(s.id)}">To'landi</button><button class="link" data-rc="${esc(s.id)}">Chek</button></span></td></tr>`).join("")
+      <td class="r num"><b>${money(debtOf(s))}</b>${s.debtPaid > 0 ? `<br><small style="color:var(--muted)">to'langan ${money(s.debtPaid)}</small>` : ""}</td>
+      <td class="r"><span class="acts"><button class="btn primary" style="padding:6px 12px;font-size:13px" data-paid="${esc(s.id)}">To'lov qabul qilish</button><button class="link" data-rc="${esc(s.id)}">Chek</button></span></td></tr>`).join("")
     : `<tr><td colspan="${own?7:6}" style="text-align:center;color:var(--muted);padding:20px">Ochiq nasiya yo'q</td></tr>`;
 }
 $("#dq").addEventListener("input", renderDebts);
@@ -1394,7 +1470,7 @@ $("#xform").addEventListener("submit", e => {
   if (amount <= 0){ $("#xerr").textContent = "Summani yozing."; return; }
   if (!reason){ $("#xerr").textContent = "Nimaga sarflanganini yozing yoki tanlang."; return; }
   const now = Date.now();
-  bg(fsx.setDoc(fsx.doc(db, "expenses", newId("expenses")), {amount, reason, note: $("#x-note").value.trim(), by: me.uid, byName: me.name || "", createdAt: now, day: dayKey(now)}), "Xarajat saqlanmadi");
+  bg(fsx.setDoc(fsx.doc(db, "expenses", newId("expenses")), {amount, reason, note: $("#x-note").value.trim(), branch: curBranch, by: me.uid, byName: me.name || "", createdAt: now, day: dayKey(now)}), "Xarajat saqlanmadi");
   $("#xmodal").hidden = true; toast("Kassadan chiqarildi: " + money(amount) + " so'm — " + reason);
 });
 document.addEventListener("click", async e => {
@@ -1402,6 +1478,36 @@ document.addEventListener("click", async e => {
   const x = dayExpenses.find(y => y.id === d.dataset.xdel); if (!x) return;
   if (!(await confirmBox("Xarajatni o'chirish", `${x.reason}: ${money(x.amount)} so'm o'chirilsinmi?`, "O'chirish"))) return;
   bg(fsx.deleteDoc(fsx.doc(db, "expenses", x.id)), "O'chmadi");
+});
+let dpSale = null, dpMethod = "naqd";
+function openDebtPay(s){
+  dpSale = s; dpMethod = "naqd";
+  $("#dpwho").textContent = s.customer + (s.phone ? " · " + s.phone : "");
+  $("#dpdebt").textContent = money(debtOf(s)) + " so'm";
+  $("#dp-sum").value = ""; $("#dperr").textContent = "";
+  $("#dppays").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === "naqd")));
+  dpCalc(); openModal("#dpmodal");
+}
+function dpCalc(){ if (!dpSale) return; const left = debtOf(dpSale) - Math.round(toNum($("#dp-sum").value)); $("#dpleft").textContent = money(Math.max(left, 0)) + " so'm"; }
+$("#dp-sum").addEventListener("input", dpCalc);
+$("#dpfull").addEventListener("click", () => { $("#dp-sum").value = debtOf(dpSale); dpCalc(); });
+$("#dppays").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; dpMethod = b.dataset.m;
+  $("#dppays").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+$("#dpform").addEventListener("submit", e => {
+  e.preventDefault();
+  const s = dpSale; if (!s) return;
+  const debt = debtOf(s), amt = Math.round(toNum($("#dp-sum").value));
+  if (amt <= 0){ $("#dperr").textContent = "Qancha pul berganini yozing."; return; }
+  if (amt > debt){ $("#dperr").textContent = `Qarz ${money(debt)} so'm. Undan ko'p yozib bo'lmaydi.`; return; }
+  const left = debt - amt, now = Date.now();
+  const patch = {debtAmount: left, debtPaid: (s.debtPaid || 0) + amt, debtOpen: left > 0, paidAt: now};
+  bg(fsx.updateDoc(fsx.doc(db, "sales", s.id), patch), "Saqlanmadi");
+  bg(fsx.setDoc(fsx.doc(db, "debtpays", newId("debtpays")), {saleId: s.id, saleNo: s.no || "", customer: s.customer || "", branch: brOf(s), amount: amt, method: dpMethod, left,
+    seller: s.seller, by: me.uid, byName: me.name || "", createdAt: now, day: dayKey(now)}), "To'lov saqlanmadi");
+  [daySales, debtSales, extraSales].forEach(arr => arr.forEach(x => { if (x.id === s.id) Object.assign(x, patch); }));
+  $("#dpmodal").hidden = true;
+  toast(left > 0 ? `${money(amt)} so'm qabul qilindi. Qolgan qarz: ${money(left)} so'm` : `${money(amt)} so'm qabul qilindi. Nasiya yopildi`);
+  renderDebts(); renderReport();
 });
 const findSale = id => daySales.find(x => x.id === id) || debtSales.find(x => x.id === id) || extraSales.find(x => x.id === id);
 $("#findBtn").addEventListener("click", async () => {
@@ -1411,7 +1517,9 @@ $("#findBtn").addEventListener("click", async () => {
   try {
     const r = await fsx.getDocs(q);
     if (r.empty){ toast("Bunday chek topilmadi"); return; }
-    const x = {...r.docs[0].data(), id: r.docs[0].id}; extraSales = [x]; showReceipt(x);
+    const x = {...r.docs[0].data(), id: r.docs[0].id};
+    if (!inBr(x)){ toast("Bu chek " + BRANCHES[brOf(x)] + " filialiniki. Tepadan o'sha filialni tanlang."); return; }
+    extraSales = [x]; showReceipt(x);
   } catch(e){ toast(errText(e)); }
 });
 $("#findNo").addEventListener("keydown", e => { if (e.key === "Enter") $("#findBtn").click(); });
@@ -1463,7 +1571,7 @@ $("#retform").addEventListener("submit", e => {
   items.forEach(i => returned[i.pid] = +(((returned[i.pid] || 0) + i.qty).toFixed(3)));
   const patch = {returned, returnedTotal: (s.returnedTotal || 0) + total};
   if (retMethod === "nasiya"){ const left = debtOf(s) - total; patch.debtAmount = left; if (left <= 0){ patch.debtOpen = false; patch.paidAt = now; } }
-  bg(fsx.setDoc(fsx.doc(db, "returns", rid), {saleId: s.id, saleNo: s.no, seller: s.seller, by: me.uid, byName: me.name, createdAt: now, day: dayKey(now), items, total, method: retMethod, reason: $("#retReason").value.trim()}), "Qaytarish saqlanmadi");
+  bg(fsx.setDoc(fsx.doc(db, "returns", rid), {saleId: s.id, saleNo: s.no, seller: s.seller, branch: brOf(s), by: me.uid, byName: me.name, createdAt: now, day: dayKey(now), items, total, method: retMethod, reason: $("#retReason").value.trim()}), "Qaytarish saqlanmadi");
   bg(fsx.updateDoc(fsx.doc(db, "sales", s.id), patch), "Chek yangilanmadi");
   items.forEach(i => bg(fsx.setDoc(fsx.doc(db, "stock", i.pid), {qty: fsx.increment(i.qty)}, {merge: true})));
   Object.assign(s, patch);
@@ -1476,28 +1584,32 @@ document.addEventListener("click", async e => {
   const rt = e.target.closest("[data-ret]"); if (rt){ const s = findSale(rt.dataset.ret); if (s && canReturn(s)) openReturn(s); return; }
   const pd = e.target.closest("[data-paid]");
   if (pd){
-    const s = findSale(pd.dataset.paid); if (!s) return;
-    if (!(await confirmBox("Nasiya yopilsinmi?", `${s.customer}: ${money(debtOf(s))} so'm nasiya to'langanini belgilaymiz.`, "To'landi"))) return;
-    bg(fsx.updateDoc(fsx.doc(db, "sales", s.id), {debtOpen: false, paidAt: Date.now()}), "Saqlanmadi");
-    toast("Nasiya yopildi");
+    const s = findSale(pd.dataset.paid); if (s) openDebtPay(s);
   }
 });
 
 /* ---------- staff ---------- */
 let editingStaff = null;
+/* asosiy ega hamma filialni ko'radi; boshqalar faqat o'ziga belgilangan filialni (belgilanmagan bo'lsa — Promzona) */
+const isMainOwner = () => !!me && role === "owner" && (!mainOwnerUid || mainOwnerUid === me.uid);
+const staffBranches = s => s.id && s.id === mainOwnerUid ? Object.keys(BRANCHES)
+  : (Array.isArray(s.branches) && s.branches.filter(b => BRANCHES[b]).length ? s.branches.filter(b => BRANCHES[b]) : [LEGACY_BRANCH]);
 function renderStaff(){
   if (!isOwner()) return;
   const order = {owner: 0, keeper: 1, seller: 2};
-  const items = Object.values(staff).sort((a,b) => (order[a.role] ?? 3) - (order[b.role] ?? 3) || (a.name||"").localeCompare(b.name||""));
+  const main = isMainOwner();
+  document.querySelectorAll("#stable").forEach(tb => { const th = tb.closest("table").querySelectorAll("thead th")[3]; if (th) th.style.display = main ? "" : "none"; });
+  const items = Object.values(staff).filter(s => main || staffBranches(s).some(b => myBranches.includes(b))).sort((a,b) => (order[a.role] ?? 3) - (order[b.role] ?? 3) || (a.name||"").localeCompare(b.name||""));
   $("#stable").innerHTML = items.length ? items.map(s => {
     const locked = s.id === mainOwnerUid || (me && s.id === me.uid);
     return `<tr>
       <td>${esc(s.name)}${me && me.uid === s.id ? ` <span class="pill ex">siz</span>` : ""}${s.id === mainOwnerUid ? ` <span class="pill ok">asosiy</span>` : ""}</td>
       <td class="num">${esc(shortLogin(s.login))}</td>
       <td>${esc(ROLE[s.role] || "Sotuvchi")}</td>
+      ${main ? `<td>${esc(staffBranches(s).map(b => BRANCHES[b]).join(", "))}</td>` : ""}
       <td>${s.active === false ? `<span class="pill out">o'chirilgan</span>` : `<span class="pill ok">faol</span>`}</td>
       <td class="r">${locked ? "" : `<button class="link" data-sedit="${esc(s.id)}">Tahrirlash</button>`}</td></tr>`; }).join("")
-    : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">Xodim yo'q</td></tr>`;
+    : `<tr><td colspan="${main ? 6 : 5}" style="text-align:center;color:var(--muted);padding:24px">Xodim yo'q</td></tr>`;
 }
 $("#stable").addEventListener("click", e => { const b = e.target.closest("[data-sedit]"); if (b && isOwner()) openStaff(b.dataset.sedit); });
 $("#addStaff").addEventListener("click", () => { if (isOwner()) openStaff(null); });
@@ -1506,6 +1618,9 @@ function openStaff(id){
   $("#stitle").textContent = id ? "Xodimni tahrirlash" : "Yangi xodim";
   $("#s-name").value = s.name || ""; $("#s-login").value = id ? shortLogin(s.login) : ""; $("#s-login").disabled = !!id;
   $("#s-role").value = ROLE[s.role] ? s.role : "seller";
+  const sb = id ? staffBranches(s) : [curBranch];
+  $("#s-branches").innerHTML = Object.entries(BRANCHES).map(([k,v]) => `<label class="check"><input type="checkbox" value="${k}" ${sb.includes(k) ? "checked" : ""}> ${esc(v)}</label>`).join("");
+  $("#s-brwrap").hidden = !isMainOwner();
   $("#s-pass").value = ""; $("#s-passwrap").hidden = !!id; $("#s-note").hidden = !id;
   $("#s-active").checked = s.active !== false;
   $("#sdelete").hidden = !id; $("#serr").textContent = "";
@@ -1518,10 +1633,13 @@ $("#sform").addEventListener("submit", async e => {
   const id = editingStaff, name = $("#s-name").value.trim(), active = $("#s-active").checked, r = $("#s-role").value;
   if (!name){ err.textContent = "Ismni yozing."; return; }
   if (!ROLE[r]){ err.textContent = "Rolni tanlang."; return; }
+  const branches = isMainOwner() ? [...document.querySelectorAll("#s-branches input:checked")].map(x => x.value)
+    : (id ? staffBranches(staff[id] || {}) : [curBranch]);   // boshqa ega filialni o'zgartira olmaydi
+  if (!branches.length){ err.textContent = "Kamida bitta filialni belgilang."; return; }
   const btn = $("#sOk"); btn.disabled = true;
   try {
     if (id){
-      await fsx.updateDoc(fsx.doc(db, "users", id), {name, role: r, active, updatedAt: Date.now()});
+      await fsx.updateDoc(fsx.doc(db, "users", id), {name, role: r, active, branches, updatedAt: Date.now()});
       $("#smodal").hidden = true; toast("Saqlandi"); return;
     }
     const login = norm($("#s-login").value), pass = $("#s-pass").value;
@@ -1530,7 +1648,7 @@ $("#sform").addEventListener("submit", async e => {
     if (!secAuth){ const sec = F.initializeApp(firebaseConfig, "staff-maker"); secAuth = ax.getAuth(sec); await ax.setPersistence(secAuth, ax.inMemoryPersistence); }
     const cred = await ax.createUserWithEmailAndPassword(secAuth, toEmail(login), pass);
     await ax.signOut(secAuth);
-    await fsx.setDoc(fsx.doc(db, "users", cred.user.uid), {name, role: r, login: toEmail(login), active, createdAt: Date.now()});
+    await fsx.setDoc(fsx.doc(db, "users", cred.user.uid), {name, role: r, login: toEmail(login), active, branches, createdAt: Date.now()});
     $("#smodal").hidden = true; toast(ROLE[r] + " qo'shildi. Login: " + login);
   } catch(x){ err.textContent = errText(x); }
   finally { btn.disabled = false; }
